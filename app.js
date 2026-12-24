@@ -1,0 +1,134 @@
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); }, B = window.BusFactor;
+  var model = null, removed = new Set(), away = 180, isSample = false, now = null, seen = [];
+  function pct(n, t) { if (!t) return '0%'; var p = 100 * n / t; return n && p < 1 ? '<1%' : (n < t && p > 99 ? '>99%' : Math.round(p) + '%'); }
+  function say(t, err) { $('msg').textContent = t || ''; $('msg').className = 'msg' + (err ? ' err' : ''); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function bar(box, ok, solo, lost) { [ok, solo, lost].forEach(function (n, i) { box.children[i].style.flexGrow = n; }); }
+
+  function read(buf) {
+    var b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+    var enc = b[0] === 0xFF && b[1] === 0xFE ? 'utf-16le' : b[0] === 0xFE && b[1] === 0xFF ? 'utf-16be' : 'utf-8';
+    return new TextDecoder(enc).decode(buf);
+  }
+  function load(text, sample) {
+    var m = B.build(B.parse(text));
+    if (!m.commits) return say('This does not look like the output of the command above. Copy the command as it is, run it inside the repository and try the new file.', true);
+    if (!m.files.length) return say('The history is there, but no source files were found in it. Check that you ran the command in the right repository.', true);
+    model = m; removed = new Set(); isSample = !!sample; seen = [];
+    say(''); $('sample').hidden = !sample; $('out').hidden = false; draw();
+    $('out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  function verdict(r) {
+    var people = r.here.size, t = r.total;
+    if (!people) return ['Nobody who knows this code is left.', 'Every file counted here was last understood by someone who is gone.'];
+    if (r.bus === 0) return ['Most of this code has already lost the people who knew it.', pct(r.lost, t) + ' of the files have nobody left who knows them. The team is working on code that people before them wrote.'];
+    if (people === 1) return ['One person holds the whole codebase.', 'There is only one active committer. If they leave or fall ill, nobody else has worked in this code recently.'];
+    if (r.bus === 1) return ['One resignation would put this codebase in trouble.', 'If the person at the top of the list leaves, more than half of the files will have nobody who knows them.'];
+    if (r.bus === 2) return ['Two people hold this codebase together.', 'If both leave, more than half of the files will have nobody who knows them. ' + pct(r.solo, t) + ' of the files already depend on one person.'];
+    return ['It would take ' + r.bus + ' people leaving to lose most of this code.', pct(r.solo, t) + ' of the files still depend on one person, so check which ones they are.'];
+  }
+
+  function draw() {
+    var full = B.analyse(model, away), r = now = B.analyse(model, away, removed), v = verdict(r), t = r.total;
+    $('bus').textContent = r.bus; $('verdict').textContent = v[0]; $('explain').textContent = v[1];
+    var ok = r.known - r.solo; bar($('cover'), ok, r.solo, r.lost);
+    $('l-ok').textContent = pct(ok, t); $('l-solo').textContent = pct(r.solo, t); $('l-lost').textContent = pct(r.lost, t);
+    $('cover').setAttribute('aria-label', pct(ok, t) + ' known to two or more people, ' + pct(r.solo, t) + ' known to one person, ' + pct(r.lost, t) + ' known to nobody still here');
+
+    var ul = $('people'), focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null; ul.textContent = '';
+    seen = Array.from(full.count.entries()).sort(function (a, b) { return b[1].files - a[1].files; }).slice(0, 10);
+    seen.forEach(function (e) {
+      var k = e[0], out = removed.has(k), li = el('li', out ? 'out' : ''), lab = el('label'), cb = el('input');
+      cb.type = 'checkbox'; cb.checked = !out; cb.dataset.k = k;
+      cb.addEventListener('change', function () { if (cb.checked) removed.delete(k); else removed.add(k); draw(); });
+      var c = r.count.get(k) || { files: 0, solo: 0 };
+      lab.append(cb, el('span', 'n', model.people.get(k).name), el('small', '', out ? 'gone' : c.solo ? c.solo.toLocaleString('en-US') + (c.solo === 1 ? ' file' : ' files') + ' only they know' : 'nothing only they know'));
+      li.append(lab); ul.append(li); if (focus === k) cb.focus();
+    });
+    if (!seen.length) ul.append(el('li', '', 'Nobody has committed within the period you chose.'));
+    $('reset').hidden = !removed.size;
+
+    var al = $('areas'); al.textContent = '';
+    B.areas(model, r).slice(0, 10).forEach(function (a) {
+      var li = el('li'), row = el('div', 'r'), risk = a.lost + a.solo, b = el('div', 'cover');
+      var nm = el('code', '', a.name); nm.title = a.name;
+      row.append(nm, el('span', '', risk.toLocaleString('en-US') + ' of ' + a.files.toLocaleString('en-US') + ' files'));
+      b.append(el('i', 'ok'), el('i', 'solo'), el('i', 'lost')); bar(b, a.files - risk, a.solo, a.lost);
+      li.append(row, b); al.append(li);
+    });
+
+    var weak = r.bus <= 2 || (r.solo + r.lost) / t > 0.5, nx = $('next'); nx.textContent = '';
+    var d = el('div'); d.append(el('h3', '', weak ? 'Need a second person who knows this code?' : 'Planning to add someone to this team?'),
+      el('p', '', 'New Wave Devs adds a senior engineer to your team who works in your repository and your process. You interview them before you sign anything.'));
+    var a = el('a', 'btn', 'See how it works'); a.href = 'https://newwavedevs.com/staff-augmentation-services/'; nx.append(d, a);
+  }
+
+  function summary() {
+    var r = now, t = r.total;
+    return 'Bus factor: ' + r.bus + '. ' + pct(r.solo, t) + ' of the code is known to one person, ' + pct(r.lost, t) + ' to nobody still on the team.' + (isSample ? ' (Example data.)' : '') + ' Checked with https://newwavedevs.com/bus-factor/';
+  }
+  function copy(text, btn, back) {
+    function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = back; }, 1600); }
+    function old() { var x = el('textarea'); x.value = text; document.body.append(x); x.select(); var okay = document.execCommand('copy'); x.remove(); if (okay) done(); else btn.textContent = 'Select it and copy'; }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, old); else old();
+  }
+  function card() {
+    document.fonts.ready.then(function () {
+      var c = el('canvas'), x = c.getContext('2d'), r = now, t = r.total, W = c.width = 1200, H = c.height = 630, y = 398;
+      x.fillStyle = '#0a0a09'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#b3b2ad'; x.font = '400 26px Geist, sans-serif'; x.fillText(isSample ? 'Our bus factor (example data)' : 'Our bus factor', 72, 96);
+      x.fillStyle = '#ebfe00'; x.font = '500 250px Geist, sans-serif'; x.fillText(String(r.bus), 60, 318);
+      var w = x.measureText(String(r.bus)).width, words = verdict(r)[0].split(' '), line = '', ly = 172;
+      x.fillStyle = '#ededea'; x.font = '500 46px Geist, sans-serif';
+      words.forEach(function (q) { if (x.measureText(line + q).width > W - 72 - (w + 120)) { x.fillText(line, w + 120, ly); ly += 58; line = ''; } line += q + ' '; }); x.fillText(line, w + 120, ly);
+      var parts = [[r.known - r.solo, '#6f8f7a', 'known to 2 or more'], [r.solo, '#ebfe00', 'known to one person'], [r.lost, '#ff7a59', 'known to nobody left']], px = 72;
+      parts.forEach(function (p) { var pw = (W - 144) * p[0] / t; x.fillStyle = p[1]; x.fillRect(px, y, Math.max(0, pw - 3), 44); px += pw; });
+      parts.forEach(function (p, i) { var lx = 72 + i * 355; x.fillStyle = p[1]; x.fillRect(lx, 474, 16, 16); x.fillStyle = '#ededea'; x.font = '500 24px Geist, sans-serif'; x.fillText(pct(p[0], t), lx + 28, 491); var m = x.measureText(pct(p[0], t) + ' ').width; x.fillStyle = '#b3b2ad'; x.font = '400 24px Geist, sans-serif'; x.fillText(p[2], lx + 30 + m, 491); });
+      x.fillStyle = '#92918c'; x.font = '400 24px Geist, sans-serif'; x.fillText('Check yours: newwavedevs.com/bus-factor', 72, 572);
+      c.toBlob(function (b) { var a = el('a'); a.href = URL.createObjectURL(b); a.download = 'bus-factor.png'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }, 'image/png');
+    });
+  }
+
+  /* A made-up team of six. Fixed seed, so the example never changes. */
+  function sample() {
+    var s = 11, R = function () { s = (s * 16807) % 2147483647; return s / 2147483647; }, day = 864e5, start = Date.UTC(2024, 0, 8), out = [];
+    var A = ['Maya Lind', 'Tom Reyes', 'Priya Shah', 'Jonas Weber', 'Ella Novak', 'Sam Carter'];
+    var plan = [['src/billing', 34, [0], 1], ['src/auth', 18, [0, 3], .9], ['src/api', 46, [0, 1], .1], ['src/reports', 28, [4], 1], ['src/search', 22, [0], .9], ['web/checkout', 26, [2], .9], ['web/dashboard', 48, [2, 5], .1], ['web/components', 40, [2, 5], .1], ['jobs/import', 24, [4], 1], ['jobs/email', 14, [1], .9], ['infra/deploy', 12, [0], 1]];
+    plan.forEach(function (p) { for (var i = 1; i <= p[1]; i++) { var f = p[0] + '/' + p[0].split('/')[1] + '_' + i + '.ts', o = p[2][Math.floor(R() * p[2].length)], at = R() * 380; out.push([at, A[o], 'A', f]);
+      for (var k = 0; k < 16; k++) { var who = R() < p[3] ? o : p[2][Math.floor(R() * p[2].length)], d = at + R() * (who === 4 ? 420 - at : 1050 - at); out.push([d, A[who], 'M', f]); } } });
+    return out.sort(function (a, b) { return b[0] - a[0]; }).map(function (e) { return '@' + e[1] + '|' + new Date(start + e[0] * day).toISOString().slice(0, 10) + '\n\n' + e[2] + '\t' + e[3]; }).join('\n');
+  }
+
+  function take(file) {
+    if (!file) return;
+    if (file.size > 400e6) return say('This file is over 400 MB. Add a folder to the end of the command, for example: -- src', true);
+    say('Reading ' + file.name + '…');
+    file.arrayBuffer().then(function (b) { setTimeout(function () { try { load(read(b)); } catch (e) { say('The file could not be read. Run the command again and try the new file.', true); } }, 30); }, function () { say('The browser could not open this file.', true); });
+  }
+  $('file').addEventListener('change', function () { take(this.files[0]); this.value = ''; });
+  ['dragover', 'dragenter'].forEach(function (n) { $('drop').addEventListener(n, function (e) { e.preventDefault(); this.classList.add('on'); }); });
+  ['dragleave', 'drop'].forEach(function (n) { $('drop').addEventListener(n, function () { this.classList.remove('on'); }); });
+  $('drop').addEventListener('drop', function (e) { e.preventDefault(); take(e.dataTransfer.files[0]); });
+  $('demo').addEventListener('click', function () { load(sample(), true); });
+  $('away').addEventListener('change', function () { away = +this.value; draw(); });
+  $('reset').addEventListener('click', function () { removed = new Set(); draw(); });
+  $('copycmd').addEventListener('click', function () { copy($('cmd').textContent, this, 'Copy'); });
+  $('copyres').addEventListener('click', function () { copy(summary(), this, 'Copy the result as text'); });
+  $('card').addEventListener('click', card);
+  $('theme').addEventListener('click', function () { var r = document.documentElement, l = r.dataset.theme === 'dark'; r.dataset.theme = l ? 'light' : 'dark'; this.textContent = l ? 'Dark theme' : 'Light theme'; });
+})();
+(function () {
+  var t = document.getElementById('osst'); if (!t) return;
+  var up = {};
+  t.querySelectorAll('thead button').forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      up[i] = i === 0 ? up[i] === false : !up[i] === false;
+      var dir = up[i] ? 1 : -1, val = function (r) { var s = r.children[i].textContent; return i ? parseFloat(s.replace(/,/g, '')) : s.toLowerCase(); };
+      Array.from(t.tBodies[0].rows).sort(function (a, c) { var x = val(a), y = val(c); return (x < y ? -1 : x > y ? 1 : 0) * dir; }).forEach(function (r) { t.tBodies[0].append(r); });
+      t.querySelectorAll('thead th').forEach(function (h) { h.removeAttribute('aria-sort'); }); b.parentNode.setAttribute('aria-sort', up[i] ? 'ascending' : 'descending');
+    });
+  });
+})();

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bus Factor Calculator: Check Your Git Repo in the Browser</title>
+<meta name="description" content="Run one git command and see how much of your code only one person knows, and what happens if they leave. Free, no sign-up, and the file stays in your browser.">
+<link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="bus-factor.css">
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="logo" href="https://newwavedevs.com/">New Wave <span>Devs</span></a><button type="button" id="theme" class="link">Light theme</button></div></header>
+<main id="main">
+<div class="wrap">
+
+<section class="hero">
+  <p class="mono">Bus factor calculator</p>
+  <h1>What happens to your code <span class="mark">if your best engineer leaves?</span></h1>
+  <p class="lead">Run one git command, drop the file here and see how much of your codebase only one person knows. The file is read in your browser and never uploaded.</p>
+</section>
+
+<section class="steps" id="start" aria-label="Check your repository">
+  <div class="step">
+    <h2><span class="num">1</span> Run this in your repository</h2>
+    <div class="cmd"><code id="cmd">git log --no-merges -M --format="@%aN|%as" --name-status &gt; team.txt</code><button type="button" class="btn small" id="copycmd">Copy</button></div>
+    <p class="hint">It saves names, dates and file paths. It does not save any code. Add folder names at the end, after <code>--</code>, to check part of a large repository.</p>
+  </div>
+  <div class="step">
+    <h2><span class="num">2</span> Drop team.txt here</h2>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".txt,.log,text/plain"><strong>Choose the file</strong><span>or drag it onto this box</span></label>
+    <p class="hint">No repository at hand? <button type="button" class="link" id="demo">Open an example team</button></p>
+  </div>
+</section>
+<p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+<section id="out" hidden aria-label="Result">
+  <p class="sample" id="sample" hidden>This is a made-up team, so you can see how the result reads.</p>
+  <div class="score">
+    <div class="big"><span id="bus" class="busn">0</span><span class="mono">bus factor</span></div>
+    <div><h2 id="verdict"></h2><p id="explain"></p></div>
+  </div>
+
+  <div class="cover" role="img" id="cover" aria-label=""><i class="ok"></i><i class="solo"></i><i class="lost"></i></div>
+  <ul class="legend">
+    <li><i class="ok"></i><b id="l-ok"></b> known to two or more people</li>
+    <li><i class="solo"></i><b id="l-solo"></b> known to one person</li>
+    <li><i class="lost"></i><b id="l-lost"></b> known to nobody still here</li>
+  </ul>
+
+  <div class="cols">
+    <div>
+      <h3>Who would you miss?</h3>
+      <p class="hint">Untick a person to see what happens to the code without them.</p>
+      <ul class="people" id="people"></ul>
+      <button type="button" class="link" id="reset" hidden>Bring everyone back</button>
+    </div>
+    <div>
+      <h3>Where the risk sits</h3>
+      <p class="hint">Folders with the most code known to one person or to nobody.</p>
+      <ul class="areas" id="areas"></ul>
+    </div>
+  </div>
+
+  <div class="tools">
+    <label for="away">Count someone as gone after</label>
+    <select id="away"><option value="90">3 months</option><option value="180" selected>6 months</option><option value="365">12 months</option></select>
+    <span>without a commit</span>
+  </div>
+
+  <div class="share">
+    <button type="button" class="btn lime" id="card">Download the result card</button>
+    <button type="button" class="btn" id="copyres">Copy the result as text</button>
+    <p class="hint">Neither one contains names or file paths.</p>
+  </div>
+
+  <div class="next" id="next"></div>
+</section>
+
+<section class="prose" id="oss">
+  <h2>How do open source projects compare?</h2>
+  <p>We ran the same calculation on 93 open source projects that web product teams build on, chosen by hand. In 78 of them the bus factor is 1 or 0. In the median project, 71% of the source files are known to one active person.</p>
+  <p>Here a person counts as gone after 12 months without a commit. A 0 means that most files were last understood by people who have stopped committing. It does not mean the project is abandoned, because stable code needs few changes and reviewers do not show up in this count.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Bus factor of 93 open source projects"><table id="osst">
+  <thead><tr><th scope="col"><button type="button">Project</button></th><th scope="col"><button type="button">Bus factor</button></th><th scope="col"><button type="button">Source files</button></th><th scope="col"><button type="button">Known to one person</button></th><th scope="col"><button type="button">Known to nobody active</button></th></tr></thead>
+  <tbody>
+<tr><th scope="row"><a href="https://github.com/angular/angular" rel="noopener">angular/angular</a></th><td>3</td><td>7,580</td><td>63%</td><td>29%</td></tr>
+<tr><th scope="row"><a href="https://github.com/ansible/ansible" rel="noopener">ansible/ansible</a></th><td>1</td><td>2,347</td><td>67%</td><td>27%</td></tr>
+<tr><th scope="row"><a href="https://github.com/ant-design/ant-design" rel="noopener">ant-design/ant-design</a></th><td>2</td><td>3,272</td><td>74%</td><td>17%</td></tr>
+<tr><th scope="row"><a href="https://github.com/axios/axios" rel="noopener">axios/axios</a></th><td>1</td><td>311</td><td>84%</td><td>13%</td></tr>
+<tr><th scope="row"><a href="https://github.com/babel/babel" rel="noopener">babel/babel</a></th><td>0</td><td>19,891</td><td>43%</td><td>56%</td></tr>
+<tr><th scope="row"><a href="https://github.com/benoitc/gunicorn" rel="noopener">benoitc/gunicorn</a></th><td>1</td><td>533</td><td>73%</td><td>27%</td></tr>
+<tr><th scope="row"><a href="https://github.com/celery/celery" rel="noopener">celery/celery</a></th><td>0</td><td>503</td><td>22%</td><td>78%</td></tr>
+<tr><th scope="row"><a href="https://github.com/colinhacks/zod" rel="noopener">colinhacks/zod</a></th><td>1</td><td>549</td><td>93%</td><td>3%</td></tr>
+<tr><th scope="row"><a href="https://github.com/composer/composer" rel="noopener">composer/composer</a></th><td>1</td><td>625</td><td>82%</td><td>8%</td></tr>
+<tr><th scope="row"><a href="https://github.com/curl/curl" rel="noopener">curl/curl</a></th><td>2</td><td>1,335</td><td>65%</td><td>2%</td></tr>
+<tr><th scope="row"><a href="https://github.com/date-fns/date-fns" rel="noopener">date-fns/date-fns</a></th><td>1</td><td>1,822</td><td>99%</td><td>1%</td></tr>
+<tr><th scope="row"><a href="https://github.com/django/django" rel="noopener">django/django</a></th><td>0</td><td>3,090</td><td>22%</td><td>76%</td></tr>
+<tr><th scope="row"><a href="https://github.com/docker/compose" rel="noopener">docker/compose</a></th><td>1</td><td>528</td><td>81%</td><td>12%</td></tr>
+<tr><th scope="row"><a href="https://github.com/elastic/logstash" rel="noopener">elastic/logstash</a></th><td>0</td><td>1,370</td><td>33%</td><td>67%</td></tr>
+<tr><th scope="row"><a href="https://github.com/elixir-ecto/ecto" rel="noopener">elixir-ecto/ecto</a></th><td>1</td><td>130</td><td>85%</td><td>9%</td></tr>
+<tr><th scope="row"><a href="https://github.com/encode/django-rest-framework" rel="noopener">encode/django-rest-framework</a></th><td>0</td><td>237</td><td>3%</td><td>97%</td></tr>
+<tr><th scope="row"><a href="https://github.com/encode/httpx" rel="noopener">encode/httpx</a></th><td>0</td><td>62</td><td>0%</td><td>100%</td></tr>
+<tr><th scope="row"><a href="https://github.com/encode/uvicorn" rel="noopener">encode/uvicorn</a></th><td>1</td><td>86</td><td>62%</td><td>38%</td></tr>
+<tr><th scope="row"><a href="https://github.com/eslint/eslint" rel="noopener">eslint/eslint</a></th><td>0</td><td>1,571</td><td>44%</td><td>56%</td></tr>
+<tr><th scope="row"><a href="https://github.com/evanw/esbuild" rel="noopener">evanw/esbuild</a></th><td>1</td><td>204</td><td>100%</td><td>0%</td></tr>
+<tr><th scope="row"><a href="https://github.com/expo/expo" rel="noopener">expo/expo</a></th><td>6</td><td>15,137</td><td>88%</td><td>7%</td></tr>
+<tr><th scope="row"><a href="https://github.com/expressjs/express" rel="noopener">expressjs/express</a></th><td>0</td><td>199</td><td>1%</td><td>99%</td></tr>
+<tr><th scope="row"><a href="https://github.com/facebook/react" rel="noopener">facebook/react</a></th><td>0</td><td>4,826</td><td>44%</td><td>52%</td></tr>
+<tr><th scope="row"><a href="https://github.com/facebook/react-native" rel="noopener">facebook/react-native</a></th><td>7</td><td>6,109</td><td>71%</td><td>21%</td></tr>
+<tr><th scope="row"><a href="https://github.com/fastapi/fastapi" rel="noopener">fastapi/fastapi</a></th><td>1</td><td>1,263</td><td>87%</td><td>3%</td></tr>
+<tr><th scope="row"><a href="https://github.com/FasterXML/jackson-databind" rel="noopener">FasterXML/jackson-databind</a></th><td>1</td><td>2,855</td><td>94%</td><td>4%</td></tr>
+<tr><th scope="row"><a href="https://github.com/fastify/fastify" rel="noopener">fastify/fastify</a></th><td>0</td><td>300</td><td>42%</td><td>56%</td></tr>
+<tr><th scope="row"><a href="https://github.com/gin-gonic/gin" rel="noopener">gin-gonic/gin</a></th><td>0</td><td>105</td><td>11%</td><td>89%</td></tr>
+<tr><th scope="row"><a href="https://github.com/go-gorm/gorm" rel="noopener">go-gorm/gorm</a></th><td>1</td><td>164</td><td>90%</td><td>10%</td></tr>
+<tr><th scope="row"><a href="https://github.com/grafana/grafana" rel="noopener">grafana/grafana</a></th><td>23</td><td>19,609</td><td>82%</td><td>8%</td></tr>
+<tr><th scope="row"><a href="https://github.com/guzzle/guzzle" rel="noopener">guzzle/guzzle</a></th><td>1</td><td>245</td><td>63%</td><td>37%</td></tr>
+<tr><th scope="row"><a href="https://github.com/hashicorp/terraform" rel="noopener">hashicorp/terraform</a></th><td>0</td><td>4,473</td><td>39%</td><td>59%</td></tr>
+<tr><th scope="row"><a href="https://github.com/heartcombo/devise" rel="noopener">heartcombo/devise</a></th><td>0</td><td>236</td><td>6%</td><td>94%</td></tr>
+<tr><th scope="row"><a href="https://github.com/hibernate/hibernate-orm" rel="noopener">hibernate/hibernate-orm</a></th><td>2</td><td>20,983</td><td>74%</td><td>5%</td></tr>
+<tr><th scope="row"><a href="https://github.com/hotwired/stimulus" rel="noopener">hotwired/stimulus</a></th><td>0</td><td>154</td><td>26%</td><td>73%</td></tr>
+<tr><th scope="row"><a href="https://github.com/hotwired/turbo" rel="noopener">hotwired/turbo</a></th><td>0</td><td>282</td><td>23%</td><td>77%</td></tr>
+<tr><th scope="row"><a href="https://github.com/jestjs/jest" rel="noopener">jestjs/jest</a></th><td>1</td><td>2,303</td><td>56%</td><td>43%</td></tr>
+<tr><th scope="row"><a href="https://github.com/junit-team/junit-framework" rel="noopener">junit-team/junit-framework</a></th><td>2</td><td>2,073</td><td>61%</td><td>6%</td></tr>
+<tr><th scope="row"><a href="https://github.com/labstack/echo" rel="noopener">labstack/echo</a></th><td>1</td><td>130</td><td>80%</td><td>17%</td></tr>
+<tr><th scope="row"><a href="https://github.com/laravel/framework" rel="noopener">laravel/framework</a></th><td>2</td><td>3,267</td><td>68%</td><td>20%</td></tr>
+<tr><th scope="row"><a href="https://github.com/lodash/lodash" rel="noopener">lodash/lodash</a></th><td>1</td><td>32</td><td>100%</td><td>0%</td></tr>
+<tr><th scope="row"><a href="https://github.com/memcached/memcached" rel="noopener">memcached/memcached</a></th><td>1</td><td>128</td><td>84%</td><td>16%</td></tr>
+<tr><th scope="row"><a href="https://github.com/microsoft/playwright" rel="noopener">microsoft/playwright</a></th><td>2</td><td>2,023</td><td>81%</td><td>3%</td></tr>
+<tr><th scope="row"><a href="https://github.com/mui/material-ui" rel="noopener">mui/material-ui</a></th><td>1</td><td>28,701</td><td>55%</td><td>43%</td></tr>
+<tr><th scope="row"><a href="https://github.com/nestjs/nest" rel="noopener">nestjs/nest</a></th><td>1</td><td>2,470</td><td>84%</td><td>13%</td></tr>
+<tr><th scope="row"><a href="https://github.com/nginx/nginx" rel="noopener">nginx/nginx</a></th><td>0</td><td>419</td><td>23%</td><td>76%</td></tr>
+<tr><th scope="row"><a href="https://github.com/numpy/numpy" rel="noopener">numpy/numpy</a></th><td>1</td><td>1,381</td><td>57%</td><td>37%</td></tr>
+<tr><th scope="row"><a href="https://github.com/pallets/flask" rel="noopener">pallets/flask</a></th><td>1</td><td>133</td><td>79%</td><td>21%</td></tr>
+<tr><th scope="row"><a href="https://github.com/pandas-dev/pandas" rel="noopener">pandas-dev/pandas</a></th><td>1</td><td>1,749</td><td>62%</td><td>30%</td></tr>
+<tr><th scope="row"><a href="https://github.com/phoenixframework/phoenix" rel="noopener">phoenixframework/phoenix</a></th><td>1</td><td>488</td><td>58%</td><td>30%</td></tr>
+<tr><th scope="row"><a href="https://github.com/pmndrs/zustand" rel="noopener">pmndrs/zustand</a></th><td>1</td><td>55</td><td>55%</td><td>40%</td></tr>
+<tr><th scope="row"><a href="https://github.com/prettier/prettier" rel="noopener">prettier/prettier</a></th><td>1</td><td>6,860</td><td>71%</td><td>27%</td></tr>
+<tr><th scope="row"><a href="https://github.com/prometheus/prometheus" rel="noopener">prometheus/prometheus</a></th><td>1</td><td>1,128</td><td>57%</td><td>38%</td></tr>
+<tr><th scope="row"><a href="https://github.com/psf/requests" rel="noopener">psf/requests</a></th><td>0</td><td>50</td><td>46%</td><td>54%</td></tr>
+<tr><th scope="row"><a href="https://github.com/puma/puma" rel="noopener">puma/puma</a></th><td>1</td><td>284</td><td>56%</td><td>39%</td></tr>
+<tr><th scope="row"><a href="https://github.com/pydantic/pydantic" rel="noopener">pydantic/pydantic</a></th><td>1</td><td>3,568</td><td>92%</td><td>7%</td></tr>
+<tr><th scope="row"><a href="https://github.com/pytest-dev/pytest" rel="noopener">pytest-dev/pytest</a></th><td>1</td><td>293</td><td>57%</td><td>33%</td></tr>
+<tr><th scope="row"><a href="https://github.com/rabbitmq/rabbitmq-server" rel="noopener">rabbitmq/rabbitmq-server</a></th><td>1</td><td>2,464</td><td>74%</td><td>12%</td></tr>
+<tr><th scope="row"><a href="https://github.com/radix-ui/primitives" rel="noopener">radix-ui/primitives</a></th><td>1</td><td>404</td><td>89%</td><td>11%</td></tr>
+<tr><th scope="row"><a href="https://github.com/rails/rails" rel="noopener">rails/rails</a></th><td>1</td><td>4,647</td><td>49%</td><td>45%</td></tr>
+<tr><th scope="row"><a href="https://github.com/react-hook-form/react-hook-form" rel="noopener">react-hook-form/react-hook-form</a></th><td>1</td><td>454</td><td>83%</td><td>12%</td></tr>
+<tr><th scope="row"><a href="https://github.com/redis/redis" rel="noopener">redis/redis</a></th><td>0</td><td>1,082</td><td>35%</td><td>64%</td></tr>
+<tr><th scope="row"><a href="https://github.com/redis/redis-py" rel="noopener">redis/redis-py</a></th><td>1</td><td>368</td><td>58%</td><td>35%</td></tr>
+<tr><th scope="row"><a href="https://github.com/reduxjs/redux" rel="noopener">reduxjs/redux</a></th><td>1</td><td>155</td><td>52%</td><td>46%</td></tr>
+<tr><th scope="row"><a href="https://github.com/reduxjs/redux-toolkit" rel="noopener">reduxjs/redux-toolkit</a></th><td>1</td><td>692</td><td>75%</td><td>18%</td></tr>
+<tr><th scope="row"><a href="https://github.com/remix-run/react-router" rel="noopener">remix-run/react-router</a></th><td>2</td><td>859</td><td>84%</td><td>8%</td></tr>
+<tr><th scope="row"><a href="https://github.com/rollup/rollup" rel="noopener">rollup/rollup</a></th><td>1</td><td>14,624</td><td>71%</td><td>26%</td></tr>
+<tr><th scope="row"><a href="https://github.com/rspec/rspec-rails" rel="noopener">rspec/rspec-rails</a></th><td>0</td><td>192</td><td>21%</td><td>78%</td></tr>
+<tr><th scope="row"><a href="https://github.com/rubocop/rubocop" rel="noopener">rubocop/rubocop</a></th><td>1</td><td>1,816</td><td>60%</td><td>29%</td></tr>
+<tr><th scope="row"><a href="https://github.com/ruby-grape/grape" rel="noopener">ruby-grape/grape</a></th><td>1</td><td>439</td><td>82%</td><td>16%</td></tr>
+<tr><th scope="row"><a href="https://github.com/sequelize/sequelize" rel="noopener">sequelize/sequelize</a></th><td>0</td><td>818</td><td>41%</td><td>57%</td></tr>
+<tr><th scope="row"><a href="https://github.com/serde-rs/serde" rel="noopener">serde-rs/serde</a></th><td>1</td><td>210</td><td>71%</td><td>29%</td></tr>
+<tr><th scope="row"><a href="https://github.com/Shopify/liquid" rel="noopener">Shopify/liquid</a></th><td>0</td><td>200</td><td>16%</td><td>82%</td></tr>
+<tr><th scope="row"><a href="https://github.com/sidekiq/sidekiq" rel="noopener">sidekiq/sidekiq</a></th><td>1</td><td>219</td><td>83%</td><td>12%</td></tr>
+<tr><th scope="row"><a href="https://github.com/socketio/socket.io" rel="noopener">socketio/socket.io</a></th><td>1</td><td>463</td><td>96%</td><td>4%</td></tr>
+<tr><th scope="row"><a href="https://github.com/spf13/cobra" rel="noopener">spf13/cobra</a></th><td>0</td><td>37</td><td>35%</td><td>65%</td></tr>
+<tr><th scope="row"><a href="https://github.com/spring-projects/spring-boot" rel="noopener">spring-projects/spring-boot</a></th><td>2</td><td>15,586</td><td>78%</td><td>3%</td></tr>
+<tr><th scope="row"><a href="https://github.com/sqlalchemy/sqlalchemy" rel="noopener">sqlalchemy/sqlalchemy</a></th><td>1</td><td>685</td><td>92%</td><td>2%</td></tr>
+<tr><th scope="row"><a href="https://github.com/storybookjs/storybook" rel="noopener">storybookjs/storybook</a></th><td>4</td><td>7,402</td><td>80%</td><td>7%</td></tr>
+<tr><th scope="row"><a href="https://github.com/sveltejs/svelte" rel="noopener">sveltejs/svelte</a></th><td>2</td><td>9,946</td><td>71%</td><td>28%</td></tr>
+<tr><th scope="row"><a href="https://github.com/symfony/symfony" rel="noopener">symfony/symfony</a></th><td>2</td><td>15,532</td><td>73%</td><td>19%</td></tr>
+<tr><th scope="row"><a href="https://github.com/tailwindlabs/tailwindcss" rel="noopener">tailwindlabs/tailwindcss</a></th><td>1</td><td>436</td><td>81%</td><td>13%</td></tr>
+<tr><th scope="row"><a href="https://github.com/TanStack/query" rel="noopener">TanStack/query</a></th><td>1</td><td>2,715</td><td>81%</td><td>7%</td></tr>
+<tr><th scope="row"><a href="https://github.com/tokio-rs/axum" rel="noopener">tokio-rs/axum</a></th><td>1</td><td>323</td><td>89%</td><td>9%</td></tr>
+<tr><th scope="row"><a href="https://github.com/tokio-rs/tokio" rel="noopener">tokio-rs/tokio</a></th><td>1</td><td>826</td><td>65%</td><td>30%</td></tr>
+<tr><th scope="row"><a href="https://github.com/typeorm/typeorm" rel="noopener">typeorm/typeorm</a></th><td>0</td><td>3,633</td><td>34%</td><td>65%</td></tr>
+<tr><th scope="row"><a href="https://github.com/vercel/swr" rel="noopener">vercel/swr</a></th><td>1</td><td>263</td><td>52%</td><td>45%</td></tr>
+<tr><th scope="row"><a href="https://github.com/vitejs/vite" rel="noopener">vitejs/vite</a></th><td>1</td><td>2,202</td><td>58%</td><td>40%</td></tr>
+<tr><th scope="row"><a href="https://github.com/vitest-dev/vitest" rel="noopener">vitest-dev/vitest</a></th><td>1</td><td>2,648</td><td>86%</td><td>9%</td></tr>
+<tr><th scope="row"><a href="https://github.com/vuejs/core" rel="noopener">vuejs/core</a></th><td>1</td><td>565</td><td>89%</td><td>10%</td></tr>
+<tr><th scope="row"><a href="https://github.com/vuejs/pinia" rel="noopener">vuejs/pinia</a></th><td>1</td><td>177</td><td>94%</td><td>5%</td></tr>
+<tr><th scope="row"><a href="https://github.com/vuejs/router" rel="noopener">vuejs/router</a></th><td>1</td><td>788</td><td>99%</td><td>0%</td></tr>
+<tr><th scope="row"><a href="https://github.com/webpack/webpack" rel="noopener">webpack/webpack</a></th><td>1</td><td>60,592</td><td>90%</td><td>9%</td></tr>
+</tbody></table></div>
+  <p class="hint">Measured on 24 December 2026 from each project's main branch, tests included. Only files moved without changes were followed as renames, so some projects may look riskier than they are. <a href="data/open-source-bus-factor-2026.csv">Download the data (CSV)</a></p>
+</section>
+
+<section class="prose">
+  <h2>What is a bus factor?</h2>
+  <p>The bus factor is the smallest number of people who would have to leave before a project gets into trouble because nobody left knows most of its code. A bus factor of 1 means one resignation is enough.</p>
+
+  <h2>How this calculator counts it</h2>
+  <p>It uses the model from <a href="https://doi.org/10.1109/ICPC.2016.7503718" rel="noopener">A Novel Approach for Estimating Truck Factors</a> by Avelino, Passos, Hora and Valente. For each file, a person counts as someone who knows it if they created it or changed it often enough compared with everyone else. The calculator then removes the person who knows the most files, and repeats until more than half of the files have nobody left.</p>
+  <p>We added one step. People with no commits in the last six months are treated as gone from the start, because the question is who can help you today. You can change that period under the result.</p>
+
+  <h2>What it cannot see</h2>
+  <ul>
+    <li>Someone who reviews every change but rarely commits will look as if they know little.</li>
+    <li>If a colleague commits under two names, they count as two people. A <a href="https://git-scm.com/docs/gitmailmap" rel="noopener">.mailmap file</a> fixes that.</li>
+    <li>If your team squashes pull requests, the whole change goes to the author of the squashed commit.</li>
+    <li>Code written with AI tools is credited to the person who committed it, even if they never read it closely.</li>
+    <li>Every file weighs the same, whether it handles payments or a settings page.</li>
+  </ul>
+  <p>Treat the number as a reason to look closer. It should not be used to judge how well anyone works.</p>
+
+  <h2>How to raise a low bus factor</h2>
+  <ol>
+    <li>Start with the folders at the top of the risk list that touch money, access or customer data.</li>
+    <li>Give the next change there to someone who has never worked in them, and let the person who knows the code review it.</li>
+    <li>Write down how to deploy, how to roll back and who holds which account.</li>
+    <li>Plan for a second engineer in any area where the whole team depends on one.</li>
+  </ol>
+
+  <h2>Questions</h2>
+  <details><summary>Is my file uploaded anywhere?</summary><p>No. The page reads it in your browser and sends nothing about it. The calculation is one short script, and the source is open.</p></details>
+  <details><summary>What is a good bus factor?</summary><p>No single number suits every team. With a small team, 1 is common and still worth fixing. What matters more is how much of the code only one person knows, and which part it is.</p></details>
+  <details><summary>Why is my bus factor 0?</summary><p>More than half of your code was last understood by people who have stopped committing. The team already depends on code nobody there wrote.</p></details>
+  <details><summary>Which files are counted?</summary><p>Source code only. Dependencies, build output, database migrations, lock files, images, documents and commits by bots are left out.</p></details>
+</section>
+</div>
+</main>
+<footer class="wrap foot"><p>Made by <a href="https://newwavedevs.com/">New Wave Devs</a>, an IT staff augmentation company.</p></footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
