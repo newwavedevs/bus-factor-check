@@ -26,4 +26,8 @@ eq('robot-like human kept', run('@Abbot Lee|2026-06-01\nA\ta.js\n').m.people.siz
 x = run('@Bob|2026-06-03\nR100\ta.js\tsrc/a.js\nC100\ta.js\tz.js\n@Ann|2026-06-01\nA\ta.js\n');
 eq('rename keeps author', x.m.files.filter(function (f) { return f.path === 'src/a.js'; })[0].authors, ['ann']); eq('rename drops old path', x.r.total, 2);
 eq('garbage', B.build(B.parse('hello\nworld')).files.length, 0);
+x = run('@Claude|2026-06-04\nM\ta.js\n@Obvious|2026-06-03\nA\tb.js\n@Claude Paroz|2026-06-02\nA\ta.js\n');
+eq('agent accounts are not people', x.m.people.size, 1); eq('agent-only file is not counted', x.r.total, 1);
+x = run('@Bob|2037-01-01\nA\ta.js\n@Ann|2026-06-01\nA\tb.js\n');
+eq('a future date does not push others out', x.r.here.size, 2);
 print(ok + ' passed, ' + bad + ' failed');
