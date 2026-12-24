@@ -42,7 +42,7 @@ Reviewers who rarely commit, pair programming, and whether anyone read the AI-wr
 
 [`data/open-source-bus-factor-2026.csv`](data/open-source-bus-factor-2026.csv) has the same calculation for 93 open source projects that web product teams build on, measured on 24 December 2026. In 78 of them the bus factor is 1 or 0 when a person counts as gone after 12 months without a commit.
 
-The projects were chosen by hand, so they do not stand for all open source. Only files moved without changes were followed as renames, which can make a project look riskier than it is. A 0 does not mean a project is abandoned.
+The projects were chosen by hand, so they do not stand for all open source. One of the 93, Terraform, has been source available under the Business Source License since 2023. It is kept because product teams use it. Only files moved without changes were followed as renames, which can make a project look riskier than it is. A 0 does not mean a project is abandoned.
 
 ## Tests
 
