@@ -28,11 +28,11 @@ Authorship follows [Avelino, Passos, Hora and Valente, "A Novel Approach for Est
 
 What we changed:
 
-- People with no commits in the last 6 months (adjustable) are treated as gone from the start.
+- People with no commits in the 6 months before the newest commit in the file (adjustable) are treated as gone from the start.
 - If nobody reaches the threshold for a file, the person with the best score counts as its author.
 - People are matched by name, so use a [.mailmap](https://git-scm.com/docs/gitmailmap) if someone commits under two names.
 
-Bots, dependencies, build output, database migrations and files that are not source code are left out.
+Bots, commits authored by an AI agent's own account, dependencies, database migrations and files that are not source code are left out. Any folder named `build`, `dist`, `out`, `vendor` or `generated` is skipped too.
 
 ## What it cannot see
 

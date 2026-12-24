@@ -9,7 +9,7 @@
     'proto sh bash zsh ps1 tf hcl css scss sass less html htm twig blade liquid hbs ejs pug jbuilder gradle cmake sol zig nim').split(' '));
   var SKIP_DIR = /(^|\/)(node_modules|bower_components|vendor|third_party|third-party|dist|build|out|coverage|\.next|\.nuxt|__snapshots__|__generated__|generated|Pods|\.yarn|migrations)\//i;
   var SKIP_FILE = /(\.min\.(js|css)|\.bundle\.js|\.snap|\.pb\.go|_pb2\.py|\.g\.dart|\.freezed\.dart|\.generated\.\w+|\.d\.ts)$/i;
-  var BOT = /(\[bot\]|\bbot\b|-bot$|^bot-|^(dependabot|renovate|greenkeeper|github-actions|snyk-bot|semantic-release-bot|pre-commit-ci|weblate|crowdin|github)\b)/i;
+  var BOT = /(\[bot\]|\bbot\b|-bot$|^bot-|^(dependabot|renovate|greenkeeper|github-actions|snyk-bot|semantic-release-bot|pre-commit-ci|weblate|crowdin|github)\b|^(claude( code)?|cursor agent|(github )?copilot|codex|openai codex|devin ai|google-labs-jules|obvious|perfloop agent)$)/i;
 
   function isCode(p) {
     if (SKIP_DIR.test(p) || SKIP_FILE.test(p)) return false;
@@ -57,10 +57,11 @@
   /* Who can be called an author of each file that still exists. */
   function build(parsed) {
     var files = new Map(), people = new Map(), bots = 0, last = '', first = '9999';
+    var tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10); /* a wrong clock can date a commit in the future */
     for (var i = parsed.commits.length - 1; i >= 0; i--) {
       var c = parsed.commits[i], bot = BOT.test(c.a);
       if (bot) bots++;
-      if (c.d > last) last = c.d;
+      if (c.d > last && c.d <= tomorrow) last = c.d;
       if (c.d < first) first = c.d;
       var key = c.a.toLowerCase();
       if (!bot) {
@@ -97,7 +98,7 @@
       if (!au.length) { doa.sort(function (x, y) { return y[1] - x[1]; }); au = [doa[0][0]]; }
       list.push({ path: path, authors: au });
     });
-    return { files: list, people: people, first: first, last: last, commits: parsed.commits.length, bots: bots, bad: parsed.bad };
+    return { files: list, people: people, first: first, last: last || first, commits: parsed.commits.length, bots: bots, bad: parsed.bad };
   }
 
   /* awayDays: no commit for this long before the newest commit = treated as gone. */

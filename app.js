@@ -25,8 +25,8 @@
     var people = r.here.size, t = r.total;
     if (!people) return ['Nobody who knows this code is left.', 'Every file counted here was last understood by someone who is gone.'];
     if (r.bus === 0) return ['Most of this code has already lost the people who knew it.', pct(r.lost, t) + ' of the files have nobody left who knows them. The team is working on code that people before them wrote.'];
-    if (people === 1) return ['One person holds the whole codebase.', 'There is only one active committer. If they leave or fall ill, nobody else has worked in this code recently.'];
-    if (r.bus === 1) return ['One resignation would put this codebase in trouble.', 'If the person at the top of the list leaves, more than half of the files will have nobody who knows them.'];
+    if (people === 1) return ['One person holds the whole codebase.', removed.size ? 'With the others gone, one active committer is left for ' + pct(r.known, t) + ' of the files, and the rest have nobody.' : 'There is only one active committer. If they leave or fall ill, nobody else has worked in this code recently.'];
+    if (r.bus === 1) return ['One resignation would put this codebase in trouble.', 'If ' + model.people.get(r.order[0]).name + ' leaves, more than half of the files will have nobody who knows them.'];
     if (r.bus === 2) return ['Two people hold this codebase together.', 'If both leave, more than half of the files will have nobody who knows them. ' + pct(r.solo, t) + ' of the files already depend on one person.'];
     return ['It would take ' + r.bus + ' people leaving to lose most of this code.', pct(r.solo, t) + ' of the files still depend on one person, so check which ones they are.'];
   }
