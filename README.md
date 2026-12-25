@@ -18,6 +18,8 @@ Everything runs in the browser. The file with your history is not uploaded, and 
 
 You get the bus factor, the share of files known to one person or to nobody still active, and the folders where that risk sits. Untick a person to see what changes without them.
 
+Or use the hosted version: https://newwavedevs.com/bus-factor/
+
 ## How it counts
 
 Authorship follows [Avelino, Passos, Hora and Valente, "A Novel Approach for Estimating Truck Factors", ICPC 2016](https://arxiv.org/abs/1604.06766):
@@ -65,13 +67,10 @@ The projects were chosen by hand, so they do not stand for all open source. One 
 | elixir-ecto/ecto | 1 | 1 | 85% |
 | encode/django-rest-framework | 0 | 1 | 3% |
 | encode/httpx | 0 | 1 | 0% |
-| encode/uvicorn | 1 | 2 | 62% |
 | eslint/eslint | 0 | 4 | 44% |
 | evanw/esbuild | 1 | 1 | 100% |
 | expo/expo | 6 | 7 | 88% |
 | expressjs/express | 0 | 2 | 1% |
-| facebook/react | 0 | 6 | 44% |
-| facebook/react-native | 7 | 16 | 71% |
 | fastapi/fastapi | 1 | 1 | 87% |
 | FasterXML/jackson-databind | 1 | 1 | 94% |
 | fastify/fastify | 0 | 6 | 42% |
@@ -86,6 +85,7 @@ The projects were chosen by hand, so they do not stand for all open source. One 
 | hotwired/turbo | 0 | 4 | 23% |
 | jestjs/jest | 1 | 7 | 56% |
 | junit-team/junit-framework | 2 | 3 | 61% |
+| Kludex/uvicorn | 1 | 2 | 62% |
 | labstack/echo | 1 | 2 | 80% |
 | laravel/framework | 2 | 8 | 68% |
 | lodash/lodash | 1 | 1 | 100% |
@@ -109,6 +109,8 @@ The projects were chosen by hand, so they do not stand for all open source. One 
 | radix-ui/primitives | 1 | 1 | 89% |
 | rails/rails | 1 | 18 | 49% |
 | react-hook-form/react-hook-form | 1 | 1 | 84% |
+| react/react | 0 | 6 | 44% |
+| react/react-native | 7 | 16 | 71% |
 | redis/redis | 0 | 3 | 35% |
 | redis/redis-py | 1 | 3 | 58% |
 | reduxjs/redux | 1 | 2 | 52% |

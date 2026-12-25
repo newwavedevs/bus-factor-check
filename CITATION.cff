@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: If you use this tool or its data, please cite this repository.
+type: software
+title: Bus Factor Check
+authors:
+  - name: New Wave Devs
+    website: https://newwavedevs.com/
+version: '1.0'
+date-released: 2026-12-25
+license: MIT
+url: https://newwavedevs.com/bus-factor/
+repository-code: https://github.com/newwavedevs/bus-factor-check
+keywords:
+  - bus factor
+  - truck factor
+  - code ownership
+  - git
