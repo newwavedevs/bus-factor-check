@@ -152,4 +152,6 @@ See [`test/README.md`](test/README.md).
 
 Code: [MIT](LICENSE). Data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Geist fonts are under the [SIL Open Font License](https://openfontlicense.org/).
 
+The scripts and this text were written with Claude Code.
+
 Made by [New Wave Devs](https://newwavedevs.com/), an IT staff augmentation company.
