@@ -7,6 +7,7 @@
 <meta name="description" content="Run one git command and see how much of your code only one person knows, and what happens if they leave. Free, no sign-up, and the file stays in your browser.">
 <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="bus-factor.css">
+<link rel="stylesheet" href="quick.css">
 </head>
 <body>
 <header class="bar"><div class="wrap"><a class="logo" href="https://newwavedevs.com/">New Wave <span>Devs</span></a><button type="button" id="theme" class="link">Light theme</button></div></header>
@@ -16,10 +17,39 @@
 <section class="hero">
   <p class="mono">Bus factor calculator</p>
   <h1>What happens to your code <span class="mark">if your best engineer leaves?</span></h1>
-  <p class="lead">Run one git command, drop the file here and see how much of your codebase only one person knows. The file is read in your browser and never uploaded.</p>
+  <p class="lead">Choose who is on your team. We fill in what each role usually knows, and you correct it.</p>
 </section>
 
-<section class="steps" id="start" aria-label="Check your repository">
+<section id="quick" aria-label="Quick check">
+  <div class="bf-qteam" id="q-team" role="group" aria-label="Who is on your team"></div>
+  <p class="hint" id="q-cap" hidden>This check takes up to 12 people. For a bigger team, <a href="#code">measure it from your code</a>.</p>
+  <div class="bf-qres" aria-live="polite">
+    <div class="big"><span id="q-bus" class="busn">2</span><span class="mono">bus factor</span></div>
+    <div><h2 id="q-head">Two people hold this product together.</h2><p id="q-text">5 of 6 parts have only one person who can fix them. Start with the backend engineer: only they can fix Payments and Reports. Let someone else make the next small change there, with the backend engineer reviewing it.</p></div>
+  </div>
+  <p class="bf-qhow">Tap a role to see what happens if that person leaves. Tap a square to correct who can fix what.</p>
+  <div class="bf-qwrap" tabindex="0" role="region" aria-label="Who can fix what"><table id="q-grid"><thead></thead><tbody></tbody></table></div>
+  <div class="bf-qtools">
+    <button type="button" class="btn" id="q-back" hidden>Bring everyone back</button>
+    <button type="button" class="btn" id="q-names" aria-expanded="false" aria-controls="q-edit">Change names and parts</button>
+    <button type="button" class="btn" id="q-clear">Clear the marks</button>
+  </div>
+  <div class="bf-qedit" id="q-edit" hidden>
+    <div><h3>People</h3><div id="q-people"></div></div>
+    <div><h3>Parts of the product</h3><div id="q-parts"></div><button type="button" class="btn" id="q-add">Add a part</button></div>
+  </div>
+  <p class="bf-qnote">The first marks are a guess from the roles, so check them against your team. The bus factor here is the smallest number of people whose leaving would leave more than half of the parts with nobody who can fix them. It is an estimate from your answers. Nothing you type here is saved or sent.</p>
+  <div class="bf-qnext">
+    <div><h3>Need a second person for one of these parts?</h3><p>New Wave Devs adds a senior engineer to your team who works in your repository and your process. You interview them before you sign anything.</p></div>
+    <a class="btn" href="https://newwavedevs.com/staff-augmentation-services/">See how it works</a>
+  </div>
+</section>
+
+<section class="bf-exact" id="code">
+<h2 class="bf-h2">Want it measured from your code?</h2>
+<p>An engineer on your team can run one git command and drop the file here. You get the bus factor of the codebase, the folders at risk and a list of what each person should hand over. The file is read in your browser and never uploaded.</p>
+
+<div class="steps" id="start" role="group" aria-label="Check your repository">
   <div class="step">
     <h2><span class="num">1</span> Run this in your repository</h2>
     <div class="cmd"><code id="cmd">git log --no-merges -M --format="@%aN|%as" --name-status &gt; team.txt</code><button type="button" class="btn small" id="copycmd">Copy</button></div>
@@ -30,7 +60,7 @@
     <label class="drop" id="drop"><input type="file" id="file" accept=".txt,.log,text/plain"><strong>Choose the file</strong><span>or drag it onto this box</span></label>
     <p class="hint">No repository at hand? <button type="button" class="link" id="demo">Open an example team</button></p>
   </div>
-</section>
+</div>
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
 
 <section id="out" hidden aria-label="Result">
@@ -87,18 +117,19 @@
 
   <div class="next" id="next"></div>
 </section>
+</section>
 
 <section class="prose" id="leaving">
   <h2>What should someone hand over before they leave?</h2>
-  <p>Start with the code only they know. Untick the person in the result above, and the calculator lists the folders that would have no active main author without them. Code that nobody else on the team has changed comes first.</p>
-  <p>In the example team, Maya Lind is the only active main author of 88 of 312 files. In billing, search and deploy, 68 files in all, nobody else still active has changed anything. The API folder is different: Tom Reyes has worked in all 14 of the files she would leave there, so start by asking him.</p>
+  <p>Start with the code only they know. Run the code check above and untick the person in its result, and the calculator lists the folders that would have no active main author without them. Code that nobody else on the team has changed comes first.</p>
+  <p>In the example team of the code check, Maya Lind is the only active main author of 88 of 312 files. In billing, search and deploy, 68 files in all, nobody else still active has changed anything. The API folder is different: Tom Reyes has worked in all 14 of the files she would leave there, so start by asking him.</p>
   <p>Use the days that are left in this order. First, the folders nobody else has touched: the new owner makes a small change in each one while the person who is leaving reviews it. Then write down how to deploy, how to roll back and who holds which account.</p>
   <p>A name in the last column means that person has changed some of those files before, perhaps long ago. Ask them whether they know the code well enough to own it.</p>
 </section>
 
 <section class="prose" id="oss">
   <h2>How do open source projects compare?</h2>
-  <p>We ran the same calculation on 93 open source projects that web product teams build on, chosen by hand. In 78 of them the bus factor is 1 or 0. In the median project, 71% of the source files are known to one active person.</p>
+  <p>We ran the code check on 93 open source projects that web product teams build on, chosen by hand. In 78 of them the bus factor is 1 or 0. In the median project, 71% of the source files are known to one active person.</p>
   <p>Here a person counts as gone after 12 months without a commit. A 0 means that, by this estimate, the main authors of most files have not committed in those 12 months. It does not mean the project is abandoned, because stable code needs few changes and reviewers do not show up in this count.</p>
   <div class="tablewrap" tabindex="0" role="region" aria-label="Bus factor of 93 open source projects"><table id="osst">
   <thead><tr><th scope="col"><button type="button">Project</button></th><th scope="col"><button type="button">Bus factor</button></th><th scope="col"><button type="button">Source files</button></th><th scope="col"><button type="button">Known to one person</button></th><th scope="col"><button type="button">No active main author</button></th></tr></thead>
@@ -205,10 +236,11 @@
   <p>The bus factor is the smallest number of people who would have to leave before a project gets into trouble because nobody left knows most of its code. A bus factor of 1 means one resignation is enough.</p>
 
   <h2>How this calculator counts it</h2>
-  <p>It uses the model from <a href="https://doi.org/10.1109/ICPC.2016.7503718" rel="noopener">A Novel Approach for Estimating Truck Factors</a> by Avelino, Passos, Hora and Valente. For each file, a person counts as someone who knows it if they created it or changed it often enough compared with everyone else. The calculator then removes the person who knows the most files, and repeats until more than half of the files have nobody left.</p>
-  <p>We added one step. People with no commits in the six months before the newest commit in your file are treated as gone from the start, because the question is who can help you now. You can change that period under the result.</p>
+  <p>The quick check at the top works from your answers and does not look at any code. It tries every group of people on the team and shows the size of the smallest one that would leave more than half of the parts with nobody who can fix them.</p>
+  <p>The code check uses the model from <a href="https://doi.org/10.1109/ICPC.2016.7503718" rel="noopener">A Novel Approach for Estimating Truck Factors</a> by Avelino, Passos, Hora and Valente. For each file, a person counts as someone who knows it if they created it or changed it often enough compared with everyone else. The check then removes the person who knows the most files, and repeats until more than half of the files have nobody left.</p>
+  <p>We added one step to that model. People with no commits in the six months before the newest commit in your file are treated as gone from the start, because the question is who can help you now. You can change that period under the code check result.</p>
 
-  <h2>What it cannot see</h2>
+  <h2>What the code check cannot see</h2>
   <ul>
     <li>Someone who reviews every change but rarely commits will look as if they know little.</li>
     <li>If a colleague commits under two names, they count as two people. A <a href="https://git-scm.com/docs/gitmailmap" rel="noopener">.mailmap file</a> fixes that.</li>
@@ -220,22 +252,23 @@
 
   <h2>How to raise a low bus factor</h2>
   <ol>
-    <li>Start with the folders at the top of the risk list that touch money, access or customer data.</li>
+    <li>Start with the parts and folders only one person knows. Of those, take the ones that touch money, access or customer data first.</li>
     <li>Give the next change there to someone who has never worked in them, and let the person who knows the code review it.</li>
     <li>Write down how to deploy, how to roll back and who holds which account.</li>
     <li>Plan for a second engineer in any area where the whole team depends on one.</li>
   </ol>
 
   <h2>Questions</h2>
-  <details><summary>Is my file uploaded anywhere?</summary><p>No. The page reads it in your browser and sends nothing about it. The calculation is one short script, and the source is open.</p></details>
+  <details><summary>Is my file or my team sent anywhere?</summary><p>No. Both checks run in your browser and send nothing. The scripts are short, and the source is open.</p></details>
   <details><summary>What is a good bus factor?</summary><p>No single number suits every team. With a small team, 1 is common and still worth fixing. What matters more is how much of the code only one person knows, and which part it is.</p></details>
-  <details><summary>Why is my bus factor 0?</summary><p>More than half of your code was last understood by people who have stopped committing. The team already depends on code nobody there wrote.</p></details>
-  <details><summary>Which files are counted?</summary><p>Source code only. Dependencies, build output, database migrations, lock files, images, documents and commits by bots or by an AI agent's own account are left out.</p></details>
+  <details><summary>Why is my bus factor 0?</summary><p>In the code check, more than half of your code was last understood by people who have stopped committing. The team already depends on code nobody there wrote. In the quick check, more than half of the parts have nobody who can fix them.</p></details>
+  <details><summary>Which files are counted?</summary><p>The code check counts source code only. Dependencies, build output, database migrations, lock files, images, documents and commits by bots or by an AI agent's own account are left out.</p></details>
 </section>
 </div>
 </main>
 <footer class="wrap foot"><p>Made by <a href="https://newwavedevs.com/">New Wave Devs</a>, an IT staff augmentation company.</p></footer>
 <script src="engine.js"></script>
 <script src="app.js"></script>
+<script src="quick.js"></script>
 </body>
 </html>

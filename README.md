@@ -1,10 +1,16 @@
 # Bus Factor Check
 
-What happens to your code if your best engineer leaves? Run one git command, open the page and see how much of the codebase only one person knows. The result is the bus factor, also called the truck factor, of your repository.
+What happens to your code if your best engineer leaves? Choose the roles on your team for a quick estimate, or run one git command and see how much of the codebase only one person knows. The result is the bus factor, also called the truck factor.
 
 Everything runs in the browser. The file with your history is not uploaded, and there are no dependencies.
 
-## Use it
+## Quick check, no file
+
+Open `index.html` and choose who is on the team. The grid fills in what each role usually knows, and you correct it. Tap a role to see what nobody could fix without that person.
+
+The number is the size of the smallest group whose leaving would leave more than half of the parts with nobody who can fix them. It comes from your answers, so it is an estimate. The code for it is in `quick.js`.
+
+## Measure it from your code
 
 1. In your repository, run:
 
@@ -20,7 +26,7 @@ You get the bus factor, the share of files known to one person or to nobody stil
 
 Or use the hosted version: https://newwavedevs.com/bus-factor/
 
-## How it counts
+## How the code check counts
 
 Authorship follows [Avelino, Passos, Hora and Valente, "A Novel Approach for Estimating Truck Factors", ICPC 2016](https://arxiv.org/abs/1604.06766):
 
