@@ -16,7 +16,7 @@ Everything runs in the browser. The file with your history is not uploaded, and 
 
 2. Open `index.html` and drop `team.txt` on it.
 
-You get the bus factor, the share of files known to one person or to nobody still active, and the folders where that risk sits. Untick a person to see what changes without them.
+You get the bus factor, the share of files known to one person or to nobody still active, and the folders where that risk sits. Untick a person to see what changes without them, which folders they should hand over first and who to ask. You can copy that handover plan as Markdown.
 
 Or use the hosted version: https://newwavedevs.com/bus-factor/
 

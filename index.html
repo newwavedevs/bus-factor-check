@@ -50,9 +50,9 @@
   <div class="cols">
     <div>
       <h3>Who would you miss?</h3>
-      <p class="hint">Untick a person to see what happens to the code without them.</p>
+      <p class="hint">Untick a person to see the code without them, and what to hand over before they go.</p>
       <ul class="people" id="people"></ul>
-      <button type="button" class="link" id="reset" hidden>Bring everyone back</button>
+      <button type="button" class="link" id="allpeople" hidden>Show everyone</button> <button type="button" class="link" id="reset" hidden>Bring everyone back</button>
     </div>
     <div>
       <h3>Where the risk sits</h3>
@@ -60,6 +60,18 @@
       <ul class="areas" id="areas"></ul>
     </div>
   </div>
+
+  <section class="hand" id="hand" hidden aria-live="polite">
+    <h3 id="hand-h"></h3>
+    <p id="hand-p"></p>
+    <div class="tablewrap" id="hand-w" tabindex="0" role="region" aria-label="Folders to hand over"><table>
+      <thead><tr><th scope="col">Folder</th><th scope="col">Files to hand over</th><th scope="col">Nobody else has changed</th><th scope="col">Ask first</th></tr></thead>
+      <tbody id="hand-t"></tbody>
+    </table></div>
+    <p class="hint" id="hand-n"></p>
+    <button type="button" class="btn" id="copyplan">Copy the handover plan</button>
+    <p class="hint">The plan contains names and folder paths. It is made in your browser and is not sent to us.</p>
+  </section>
 
   <div class="tools">
     <label for="away">Count someone as gone after</label>
@@ -70,10 +82,18 @@
   <div class="share">
     <button type="button" class="btn lime" id="card">Download the result card</button>
     <button type="button" class="btn" id="copyres">Copy the result as text</button>
-    <p class="hint">Neither one contains names or file paths.</p>
+    <p class="hint">The card and this text contain no names or file paths.</p>
   </div>
 
   <div class="next" id="next"></div>
+</section>
+
+<section class="prose" id="leaving">
+  <h2>What should someone hand over before they leave?</h2>
+  <p>Start with the code only they know. Untick the person in the result above, and the calculator lists the folders that would have no active main author without them. Code that nobody else on the team has changed comes first.</p>
+  <p>In the example team, Maya Lind is the only active main author of 88 of 312 files. In billing, search and deploy, 68 files in all, nobody else still active has changed anything. The API folder is different: Tom Reyes has worked in all 14 of the files she would leave there, so start by asking him.</p>
+  <p>Use the days that are left in this order. First, the folders nobody else has touched: the new owner makes a small change in each one while the person who is leaving reviews it. Then write down how to deploy, how to roll back and who holds which account.</p>
+  <p>A name in the last column means that person has changed some of those files before, perhaps long ago. Ask them whether they know the code well enough to own it.</p>
 </section>
 
 <section class="prose" id="oss">

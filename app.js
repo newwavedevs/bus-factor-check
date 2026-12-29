@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); }, B = window.BusFactor;
-  var model = null, removed = new Set(), away = 180, isSample = false, now = null, seen = [];
+  var all = false, model = null, removed = new Set(), away = 180, isSample = false, now = null, seen = [], hand = null;
   function pct(n, t) { if (!t) return '0%'; var p = 100 * n / t; return n && p < 1 ? '<1%' : (n < t && p > 99 ? '>99%' : Math.round(p) + '%'); }
   function say(t, err) { $('msg').textContent = t || ''; $('msg').className = 'msg' + (err ? ' err' : ''); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -16,7 +16,7 @@
     var m = B.build(B.parse(text));
     if (!m.commits) return say('This does not look like the output of the command above. Copy the command as it is, run it inside the repository and try the new file.', true);
     if (!m.files.length) return say('The history is there, but no source files were found in it. Check that you ran the command in the right repository.', true);
-    model = m; removed = new Set(); isSample = !!sample; seen = [];
+    model = m; all = false; removed = new Set(); isSample = !!sample; seen = [];
     say(''); $('sample').hidden = !sample; $('out').hidden = false; draw();
     $('out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
@@ -39,7 +39,8 @@
     $('cover').setAttribute('aria-label', pct(ok, t) + ' known to two or more people, ' + pct(r.solo, t) + ' known to one person, ' + pct(r.lost, t) + ' known to nobody still here');
 
     var ul = $('people'), focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null; ul.textContent = '';
-    seen = Array.from(full.count.entries()).sort(function (a, b) { return b[1].files - a[1].files; }).slice(0, 10);
+    seen = Array.from(full.count.entries()).sort(function (a, b) { return b[1].files - a[1].files; }).slice(0, all ? 200 : 10);
+    $('allpeople').hidden = all || full.count.size <= 10;
     seen.forEach(function (e) {
       var k = e[0], out = removed.has(k), li = el('li', out ? 'out' : ''), lab = el('label'), cb = el('input');
       cb.type = 'checkbox'; cb.checked = !out; cb.dataset.k = k;
@@ -60,10 +61,46 @@
       li.append(row, b); al.append(li);
     });
 
-    var weak = r.bus <= 2 || (r.solo + r.lost) / t > 0.5, nx = $('next'); nx.textContent = '';
-    var d = el('div'); d.append(el('h3', '', weak ? 'Need a second person who knows this code?' : 'Planning to add someone to this team?'),
+    plan(full, r);
+
+    var weak = r.bus <= 2 || (r.solo + r.lost) / t > 0.5, nx = $('next'), leaving = hand && hand.h.untouched; nx.textContent = '';
+    var d = el('div'); d.append(el('h3', '', leaving ? 'Need someone to take over the code nobody else knows?' : weak ? 'Need a second person who knows this code?' : 'Planning to add someone to this team?'),
       el('p', '', 'New Wave Devs adds a senior engineer to your team who works in your repository and your process. You interview them before you sign anything.'));
     var a = el('a', 'btn', 'See how it works'); a.href = 'https://newwavedevs.com/staff-augmentation-services/'; nx.append(d, a);
+  }
+
+  function names(list) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]; }
+  function num(n, one, many) { return n.toLocaleString('en-US') + ' ' + (n === 1 ? one : many); }
+  function plan(full, r) {
+    var gone = Array.from(removed).filter(function (k) { return full.here.has(k); }).map(function (k) { return model.people.get(k).name; });
+    $('hand').hidden = !gone.length; hand = null;
+    if (!gone.length) return;
+    var h = B.handover(model, full, r), many = gone.length > 1, who = names(gone);
+    $('hand-h').textContent = 'What to hand over before ' + who + (many ? ' leave' : ' leaves');
+    $('hand-w').hidden = $('copyplan').hidden = $('copyplan').nextElementSibling.hidden = !h.files; $('hand-n').textContent = '';
+    if (!h.files) { $('hand-p').textContent = 'No file would lose its last active main author. Ask about deploys, accounts and work in progress all the same.'; return; }
+    $('hand-p').textContent = num(h.files, 'file', 'files') + ' would have no active main author left. ' +
+      (h.untouched === h.files ? 'Nobody else still active has changed any of them.' : h.untouched ? 'Nobody else still active has changed ' + h.untouched.toLocaleString('en-US') + ' of them, so start there.' : 'Someone still active has changed every one of them, so start by asking those people.');
+    var tb = $('hand-t'), show = h.folders.slice(0, 12); tb.textContent = '';
+    show.forEach(function (f) {
+      var tr = el('tr'), th = el('th'), b = f.helpers[0]; th.scope = 'row'; th.append(el('code', '', f.name));
+      tr.append(th, el('td', '', f.files.toLocaleString('en-US')), el('td', '', f.untouched.toLocaleString('en-US')),
+        el('td', b ? '' : 'none', b ? model.people.get(b.key).name + ' (changed ' + b.files.toLocaleString('en-US') + ')' : 'Nobody yet: needs a new owner')); tb.append(tr);
+    });
+    var rest = h.folders.slice(12), left = rest.reduce(function (n, f) { return n + f.files; }, 0);
+    $('hand-n').textContent = rest.length ? 'And ' + num(left, 'file', 'files') + ' in ' + num(rest.length, 'more folder', 'more folders') + '. The copied plan lists them all.' : '';
+    hand = { who: who, many: many, h: h };
+  }
+  function planText() {
+    var p = hand, cell = function (s) { return s.replace(/\|/g, '\\|').replace(/`/g, "'"); };
+    var out = ['# Handover plan: ' + p.who + (isSample ? ' (example data)' : ''), '',
+      num(p.h.files, 'file', 'files') + ' would have no active main author left. Nobody else still active has changed ' + p.h.untouched.toLocaleString('en-US') + ' of them.', '',
+      '| Folder | Files | Nobody else has changed | Ask first | New owner | First change made together |', '|---|---|---|---|---|---|'];
+    p.h.folders.forEach(function (f) { var b = f.helpers[0]; out.push('| `' + cell(f.name) + '` | ' + f.files + ' | ' + f.untouched + ' | ' + (b ? cell(model.people.get(b.key).name) + ' (changed ' + b.files + ')' : 'nobody yet') + ' |  |  |'); });
+    out.push('', '## Before the last day', '', '- [ ] Every folder above has a new owner who agreed to it', '- [ ] The new owner made one change in each folder, reviewed by ' + p.who,
+      '- [ ] How to deploy and how to roll back are written down', '- [ ] Accounts, keys and domains are moved to the team', '- [ ] Open branches and pull requests are finished, handed over or closed', '',
+      'A name under "Ask first" means that person has changed some of the files before, perhaps long ago. Ask whether they know the code well enough to own it.', '', 'Made with https://newwavedevs.com/bus-factor/', '');
+    return out.join('\n');
   }
 
   function summary() {
@@ -118,6 +155,8 @@
   $('copycmd').addEventListener('click', function () { copy($('cmd').textContent, this, 'Copy'); });
   $('copyres').addEventListener('click', function () { copy(summary(), this, 'Copy the result as text'); });
   $('card').addEventListener('click', card);
+  $('copyplan').addEventListener('click', function () { if (hand) copy(planText(), this, 'Copy the handover plan'); });
+  $('allpeople').addEventListener('click', function () { all = true; draw(); });
   $('theme').addEventListener('click', function () { var r = document.documentElement, l = r.dataset.theme === 'dark'; r.dataset.theme = l ? 'light' : 'dark'; this.textContent = l ? 'Dark theme' : 'Light theme'; });
 })();
 (function () {

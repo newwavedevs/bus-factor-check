@@ -96,7 +96,7 @@
       });
       var au = doa.filter(function (x) { return x[1] / max > 0.75 && x[1] >= 3.293; }).map(function (x) { return x[0]; });
       if (!au.length) { doa.sort(function (x, y) { return y[1] - x[1]; }); au = [doa[0][0]]; }
-      list.push({ path: path, authors: au });
+      list.push({ path: path, authors: au, by: f.by });
     });
     return { files: list, people: people, first: first, last: last || first, commits: parsed.commits.length, bots: bots, bad: parsed.bad };
   }
@@ -129,6 +129,42 @@
     return { total: total, known: known, solo: solo, lost: total - known, bus: order.length, order: order, here: here, count: count, live: live };
   }
 
+  /* Files that lose their last active main author when the people in `removed` go, by folder.
+     before / after = analyse() without and with `removed`. */
+  function handover(m, before, after) {
+    var lost = [], out = [], other = null, total = 0, untouched = 0;
+    m.files.forEach(function (f, i) { if (before.live[i].length && !after.live[i].length) lost.push(f); });
+    var g = null, depth;
+    for (depth = 1; depth <= 4; depth++) {
+      g = new Map();
+      lost.forEach(function (f) {
+        var parts = f.path.split('/'); parts.pop();
+        var k = parts.slice(0, depth).join('/') || '(root)';
+        if (!g.has(k)) g.set(k, []);
+        g.get(k).push(f);
+      });
+      var biggest = 0; g.forEach(function (x) { biggest = Math.max(biggest, x.length); });
+      if (g.size >= 5 && biggest < lost.length * 0.6) break;
+    }
+    g.forEach(function (fs, name) {
+      var who = new Map(), none = 0;
+      fs.forEach(function (f) {
+        var any = false;
+        f.by.forEach(function (n, k) {
+          if (!after.here.has(k)) return;
+          any = true; var w = who.get(k) || { key: k, files: 0, changes: 0 }; w.files++; w.changes += n; who.set(k, w);
+        });
+        if (!any) none++;
+      });
+      var helpers = Array.from(who.values()).sort(function (a, b) { return b.files - a.files || b.changes - a.changes; });
+      total += fs.length; untouched += none;
+      out.push({ name: name, files: fs.length, untouched: none, helpers: helpers });
+    });
+    /* code nobody else has changed comes first */
+    out.sort(function (a, b) { return b.untouched - a.untouched || b.files - a.files || (a.name < b.name ? -1 : 1); });
+    return { files: total, untouched: untouched, folders: out };
+  }
+
   function areas(m, r) {
     var depth = 1, best = null;
     for (depth = 1; depth <= 4; depth++) {
@@ -150,5 +186,5 @@
       .sort(function (a, b) { return (b.lost + b.solo) - (a.lost + a.solo); });
   }
 
-  root.BusFactor = { parse: parse, build: build, analyse: analyse, areas: areas, isCode: isCode };
+  root.BusFactor = { parse: parse, build: build, analyse: analyse, areas: areas, handover: handover, isCode: isCode };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
