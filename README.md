@@ -6,9 +6,9 @@ Everything runs in the browser. The file with your history is not uploaded, and 
 
 ## Quick check, no file
 
-Open `index.html` and choose who is on the team. The grid fills in what each role usually knows, and you correct it. Tap a role to see what nobody could fix without that person.
+Open `index.html` and choose the roles on the team, how many people there are and what each of them is responsible for. The list of parts has a search. You get a score out of 10 and a line for each person that says which parts would have nobody left if they leave.
 
-The number is the size of the smallest group whose leaving would leave more than half of the parts with nobody who can fix them. It comes from your answers, so it is an estimate. The code for it is in `quick.js`.
+The score is the share of parts that at least two people are responsible for, and only the parts you listed are counted. The bus factor under it is the size of the smallest group whose leaving would leave more than half of the parts with nobody. Both come from your answers, so they are an estimate. The code is in `quick.js`.
 
 ## Measure it from your code
 

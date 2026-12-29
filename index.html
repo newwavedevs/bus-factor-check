@@ -17,30 +17,31 @@
 <section class="hero">
   <p class="mono">Bus factor calculator</p>
   <h1>What happens to your code <span class="mark">if your best engineer leaves?</span></h1>
-  <p class="lead">Choose who is on your team. We fill in what each role usually knows, and you correct it.</p>
+  <p class="lead">Choose the roles on your team, how many people you have and what each of them is responsible for. You get a score out of 10 and see which parts of the product would have nobody left if someone leaves.</p>
 </section>
 
-<section id="quick" aria-label="Quick check">
-  <div class="bf-qteam" id="q-team" role="group" aria-label="Who is on your team"></div>
+<section id="quick" aria-label="Team check">
+  <p class="bf-qfirst">This is an example team. Change it to match yours. Names are optional and stay in your browser.</p>
+  <div class="bf-qhead" aria-hidden="true"><span>Role</span><span>How many</span><div><span>Name, if you like</span><span>Responsible for</span></div></div>
+  <div class="bf-qteam" id="q-team"></div>
+  <div class="bf-qtools"><button type="button" class="btn" id="q-add">+ Add another role</button><button type="button" class="btn" id="q-undo" hidden></button></div>
   <p class="hint" id="q-cap" hidden>This check takes up to 12 people. For a bigger team, <a href="#code">measure it from your code</a>.</p>
-  <div class="bf-qres" aria-live="polite">
-    <div class="big"><span id="q-bus" class="busn">2</span><span class="mono">bus factor</span></div>
-    <div><h2 id="q-head">Two people hold this product together.</h2><p id="q-text">5 of 6 parts have only one person who can fix them. Start with the backend engineer: only they can fix Payments and Reports. Let someone else make the next small change there, with the backend engineer reviewing it.</p></div>
+  <div class="bf-qpick" id="q-pick" role="dialog" aria-labelledby="q-pickt" aria-describedby="q-help" tabindex="-1" hidden>
+    <p id="q-pickt"></p>
+    <p class="bf-qhelp" id="q-help">Tick every part this person could look after alone, even if it is not their main job.</p>
+    <input type="search" id="q-find" maxlength="28" placeholder="Search, e.g. payments" aria-label="Search the parts of the product" autocomplete="off" enterkeyhint="done">
+    <div class="bf-qfound" id="q-found"></div>
+    <p class="hint" id="q-full" hidden>This check takes up to 20 parts. Untick some to add others.</p>
+    <button type="button" class="btn" id="q-done">Done</button>
   </div>
-  <p class="bf-qhow">Tap a role to see what happens if that person leaves. Tap a square to correct who can fix what.</p>
-  <div class="bf-qwrap" tabindex="0" role="region" aria-label="Who can fix what"><table id="q-grid"><thead></thead><tbody></tbody></table></div>
-  <div class="bf-qtools">
-    <button type="button" class="btn" id="q-back" hidden>Bring everyone back</button>
-    <button type="button" class="btn" id="q-names" aria-expanded="false" aria-controls="q-edit">Change names and parts</button>
-    <button type="button" class="btn" id="q-clear">Clear the marks</button>
+  <div class="bf-qres" id="q-res" data-level="low">
+    <div class="bf-qscore"><p class="mono">Team safety score</p><p class="bf-qnum"><b id="q-score">2</b><span>out of 10</span></p><div class="bf-qbar" id="q-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div aria-live="polite"><span class="bf-qsr" id="q-say">Score 2 out of 10.</span><h2 id="q-head">High risk. 5 of 6 parts have only one person.</h2><p id="q-text">Start with Payments: once a second person can cover that part, your score goes from 2 to 3. A 10 means every part has at least two people.</p></div>
+    <div class="bf-qleave"><h3>If this person leaves</h3><ul id="q-list"></ul><p id="q-bus"></p></div>
   </div>
-  <div class="bf-qedit" id="q-edit" hidden>
-    <div><h3>People</h3><div id="q-people"></div></div>
-    <div><h3>Parts of the product</h3><div id="q-parts"></div><button type="button" class="btn" id="q-add">Add a part</button></div>
-  </div>
-  <p class="bf-qnote">The first marks are a guess from the roles, so check them against your team. The bus factor here is the smallest number of people whose leaving would leave more than half of the parts with nobody who can fix them. It is an estimate from your answers. Nothing you type here is saved or sent.</p>
+  <p class="bf-qnote">Only the parts you listed are counted, so a part nobody looks after is missing from the score. The score shows how well the product is covered. It says nothing about how good anyone is at their job. Nothing you type here is saved or sent.</p>
   <div class="bf-qnext">
-    <div><h3>Need a second person for one of these parts?</h3><p>New Wave Devs adds a senior engineer to your team who works in your repository and your process. You interview them before you sign anything.</p></div>
+    <div><h3 id="q-offer">Need a second person for one of these parts?</h3><p>New Wave Devs adds a senior engineer to your team who works in your repository and your process. You interview them before you sign anything.</p></div>
     <a class="btn" href="https://newwavedevs.com/staff-augmentation-services/">See how it works</a>
   </div>
 </section>
@@ -236,7 +237,7 @@
   <p>The bus factor is the smallest number of people who would have to leave before a project gets into trouble because nobody left knows most of its code. A bus factor of 1 means one resignation is enough.</p>
 
   <h2>How this calculator counts it</h2>
-  <p>The quick check at the top works from your answers and does not look at any code. It tries every group of people on the team and shows the size of the smallest one that would leave more than half of the parts with nobody who can fix them.</p>
+  <p>The quick check at the top works from your answers and does not look at any code. The score is the share of parts that at least two people are responsible for, out of 10. The bus factor under it is the size of the smallest group whose leaving would leave more than half of the parts with nobody. A score below 5 or a bus factor of 1 is shown as high risk. It says low risk only when every part you listed has at least two people.</p>
   <p>The code check uses the model from <a href="https://doi.org/10.1109/ICPC.2016.7503718" rel="noopener">A Novel Approach for Estimating Truck Factors</a> by Avelino, Passos, Hora and Valente. For each file, a person counts as someone who knows it if they created it or changed it often enough compared with everyone else. The check then removes the person who knows the most files, and repeats until more than half of the files have nobody left.</p>
   <p>We added one step to that model. People with no commits in the six months before the newest commit in your file are treated as gone from the start, because the question is who can help you now. You can change that period under the code check result.</p>
 
@@ -261,7 +262,7 @@
   <h2>Questions</h2>
   <details><summary>Is my file or my team sent anywhere?</summary><p>No. Both checks run in your browser and send nothing. The scripts are short, and the source is open.</p></details>
   <details><summary>What is a good bus factor?</summary><p>No single number suits every team. With a small team, 1 is common and still worth fixing. What matters more is how much of the code only one person knows, and which part it is.</p></details>
-  <details><summary>Why is my bus factor 0?</summary><p>In the code check, more than half of your code was last understood by people who have stopped committing. The team already depends on code nobody there wrote. In the quick check, more than half of the parts have nobody who can fix them.</p></details>
+  <details><summary>Why is my bus factor 0?</summary><p>In the code check, more than half of your code was last understood by people who have stopped committing. The team already depends on code nobody there wrote.</p></details>
   <details><summary>Which files are counted?</summary><p>The code check counts source code only. Dependencies, build output, database migrations, lock files, images, documents and commits by bots or by an AI agent's own account are left out.</p></details>
 </section>
 </div>
