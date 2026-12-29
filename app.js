@@ -4,6 +4,8 @@
   var all = false, model = null, removed = new Set(), away = 180, isSample = false, now = null, seen = [], hand = null;
   function pct(n, t) { if (!t) return '0%'; var p = 100 * n / t; return n && p < 1 ? '<1%' : (n < t && p > 99 ? '>99%' : Math.round(p) + '%'); }
   function say(t, err) { $('msg').textContent = t || ''; $('msg').className = 'msg' + (err ? ' err' : ''); }
+  /* An error hides the previous result, so its numbers are not read as the new file's. */
+  function fail(t) { $('out').hidden = true; say(t, true); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function bar(box, ok, solo, lost) { [ok, solo, lost].forEach(function (n, i) { box.children[i].style.flexGrow = n; }); }
 
@@ -14,8 +16,8 @@
   }
   function load(text, sample) {
     var m = B.build(B.parse(text));
-    if (!m.commits) return say('This does not look like the output of the command above. Copy the command as it is, run it inside the repository and try the new file.', true);
-    if (!m.files.length) return say('The history is there, but no source files were found in it. Check that you ran the command in the right repository.', true);
+    if (!m.commits) return fail('This does not look like the output of the command above. Copy the command as it is, run it inside the repository and try the new file.');
+    if (!m.files.length) return fail('The history is there, but no source files were found in it. Check that you ran the command in the right repository.');
     model = m; all = false; removed = new Set(); isSample = !!sample; seen = [];
     say(''); $('sample').hidden = !sample; $('out').hidden = false; draw();
     $('out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -135,15 +137,15 @@
     var A = ['Maya Lind', 'Tom Reyes', 'Priya Shah', 'Jonas Weber', 'Ella Novak', 'Sam Carter'];
     var plan = [['src/billing', 34, [0], 1], ['src/auth', 18, [0, 3], .9], ['src/api', 46, [0, 1], .1], ['src/reports', 28, [4], 1], ['src/search', 22, [0], .9], ['web/checkout', 26, [2], .9], ['web/dashboard', 48, [2, 5], .1], ['web/components', 40, [2, 5], .1], ['jobs/import', 24, [4], 1], ['jobs/email', 14, [1], .9], ['infra/deploy', 12, [0], 1]];
     plan.forEach(function (p) { for (var i = 1; i <= p[1]; i++) { var f = p[0] + '/' + p[0].split('/')[1] + '_' + i + '.ts', o = p[2][Math.floor(R() * p[2].length)], at = R() * 380; out.push([at, A[o], 'A', f]);
-      for (var k = 0; k < 16; k++) { var who = R() < p[3] ? o : p[2][Math.floor(R() * p[2].length)], d = at + R() * (who === 4 ? 420 - at : 1050 - at); out.push([d, A[who], 'M', f]); } } });
+      for (var k = 0; k < 16; k++) { var who = R() < p[3] ? o : p[2][Math.floor(R() * p[2].length)], d = at + R() * ((who === 4 ? 780 : who === 5 ? 915 : 1050) - at); out.push([d, A[who], 'M', f]); } } });
     return out.sort(function (a, b) { return b[0] - a[0]; }).map(function (e) { return '@' + e[1] + '|' + new Date(start + e[0] * day).toISOString().slice(0, 10) + '\n\n' + e[2] + '\t' + e[3]; }).join('\n');
   }
 
   function take(file) {
     if (!file) return;
-    if (file.size > 400e6) return say('This file is over 400 MB. Add a folder to the end of the command, for example: -- src', true);
+    if (file.size > 400e6) return fail('This file is over 400 MB. Add a folder to the end of the command, for example: -- src');
     say('Reading ' + file.name + '…');
-    file.arrayBuffer().then(function (b) { setTimeout(function () { try { load(read(b)); } catch (e) { say('The file could not be read. Run the command again and try the new file.', true); } }, 30); }, function () { say('The browser could not open this file.', true); });
+    file.arrayBuffer().then(function (b) { setTimeout(function () { try { load(read(b)); } catch (e) { fail('The file could not be read. Run the command again and try the new file.'); } }, 30); }, function () { fail('The browser could not open this file.'); });
   }
   $('file').addEventListener('change', function () { take(this.files[0]); this.value = ''; });
   ['dragover', 'dragenter'].forEach(function (n) { $('drop').addEventListener(n, function (e) { e.preventDefault(); this.classList.add('on'); }); });
@@ -161,13 +163,12 @@
 })();
 (function () {
   var t = document.getElementById('osst'); if (!t) return;
-  var up = {};
   t.querySelectorAll('thead button').forEach(function (b, i) {
     b.addEventListener('click', function () {
-      up[i] = i === 0 ? up[i] === false : !up[i] === false;
-      var dir = up[i] ? 1 : -1, val = function (r) { var s = r.children[i].textContent; return i ? parseFloat(s.replace(/,/g, '')) : s.toLowerCase(); };
+      /* The sorted column turns round. A new one starts from the largest number, or from A when the table is not in A-Z order already. */
+      var cur = b.parentNode.getAttribute('aria-sort'), asc = cur ? cur === 'descending' : i === 0 && !!t.querySelector('[aria-sort]'), dir = asc ? 1 : -1, val = function (r) { var s = r.children[i].textContent; return i ? parseFloat(s.replace(/,/g, '')) : s.toLowerCase(); };
       Array.from(t.tBodies[0].rows).sort(function (a, c) { var x = val(a), y = val(c); return (x < y ? -1 : x > y ? 1 : 0) * dir; }).forEach(function (r) { t.tBodies[0].append(r); });
-      t.querySelectorAll('thead th').forEach(function (h) { h.removeAttribute('aria-sort'); }); b.parentNode.setAttribute('aria-sort', up[i] ? 'ascending' : 'descending');
+      t.querySelectorAll('thead th').forEach(function (h) { h.removeAttribute('aria-sort'); }); b.parentNode.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
     });
   });
 })();
