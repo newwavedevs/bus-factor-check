@@ -17,7 +17,7 @@
 <section class="hero">
   <p class="mono">Bus factor calculator</p>
   <h1>What happens to your code <span class="mark">if your best engineer leaves?</span></h1>
-  <p class="lead">Choose the roles on your team, how many people you have and what each of them is responsible for. You get a score out of 10 and see which parts of the product would have nobody left if someone leaves.</p>
+  <p class="lead">Tell us who is on your team and what each person looks after. You get a score out of 10 and see what would have nobody left if someone leaves.</p>
 </section>
 
 <section id="quick" aria-label="Team check">
@@ -25,20 +25,21 @@
   <div class="bf-qhead" aria-hidden="true"><span>Role</span><span>How many</span><div><span>Name, if you like</span><span>Responsible for</span></div></div>
   <div class="bf-qteam" id="q-team"></div>
   <div class="bf-qtools"><button type="button" class="btn" id="q-add">+ Add another role</button><button type="button" class="btn" id="q-undo" hidden></button></div>
-  <p class="hint" id="q-cap" hidden>This check takes up to 12 people. For a bigger team, <a href="#code">measure it from your code</a>.</p>
+  <p class="hint" id="q-cap" hidden>This check takes up to 12 people. In a bigger company, check one team at a time or <a href="#code">measure it from your code</a>.</p>
   <div class="bf-qpick" id="q-pick" role="dialog" aria-labelledby="q-pickt" aria-describedby="q-help" tabindex="-1" hidden>
     <p id="q-pickt"></p>
     <p class="bf-qhelp" id="q-help">Tick every part this person could look after alone, even if it is not their main job.</p>
-    <input type="search" id="q-find" maxlength="28" placeholder="Search, e.g. payments" aria-label="Search the parts of the product" autocomplete="off" enterkeyhint="done">
+    <input type="search" id="q-find" maxlength="120" placeholder="Search or type your own" aria-label="Search the parts of the product" autocomplete="off" enterkeyhint="done">
     <div class="bf-qfound" id="q-found"></div>
-    <p class="hint" id="q-full" hidden>This check takes up to 20 parts. Untick some to add others.</p>
-    <button type="button" class="btn" id="q-done">Done</button>
+    <p class="hint" id="q-full" hidden>This check takes up to 30 parts. Untick some to add others.</p>
+    <div class="bf-qend"><button type="button" class="btn" id="q-done">Done</button><span class="bf-qnow" aria-hidden="true">Score <b>2</b> out of 10</span></div>
   </div>
   <div class="bf-qres" id="q-res" data-level="low">
     <div class="bf-qscore"><p class="mono">Team safety score</p><p class="bf-qnum"><b id="q-score">2</b><span>out of 10</span></p><div class="bf-qbar" id="q-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-    <div aria-live="polite"><span class="bf-qsr" id="q-say">Score 2 out of 10.</span><h2 id="q-head">High risk. 5 of 6 parts have only one person.</h2><p id="q-text">Start with Payments: once a second person can cover that part, your score goes from 2 to 3. A 10 means every part has at least two people.</p></div>
-    <div class="bf-qleave"><h3>If this person leaves</h3><ul id="q-list"></ul><p id="q-bus"></p></div>
+    <div aria-live="polite"><span class="bf-qsr" id="q-say">Score 2 out of 10.</span><h2 id="q-head">High risk. 4 of 5 parts have only one person.</h2><p id="q-text">Start with Payments: once a second person can cover that part, your score goes from 2 to 4. A 10 means every part has at least two people.</p></div>
+    <div class="bf-qleave"><h3>If this person leaves</h3><ul id="q-list"></ul><p id="q-bus"></p><button type="button" class="btn" id="q-copy">Copy this result</button></div>
   </div>
+  <button type="button" class="bf-qmini" id="q-mini" tabindex="-1" aria-hidden="true" hidden><span class="bf-qnow">Score <b>2</b> out of 10</span><span>See why</span></button>
   <p class="bf-qnote">Only the parts you listed are counted, so a part nobody looks after is missing from the score. The score shows how well the product is covered. It says nothing about how good anyone is at their job. Nothing you type here is saved or sent.</p>
   <div class="bf-qnext">
     <div><h3 id="q-offer">Need a second person for one of these parts?</h3><p>New Wave Devs adds a senior engineer to your team who works in your repository and your process. You interview them before you sign anything.</p></div>
@@ -237,7 +238,7 @@
   <p>The bus factor is the smallest number of people who would have to leave before a project gets into trouble because nobody left knows most of its code. A bus factor of 1 means one resignation is enough.</p>
 
   <h2>How this calculator counts it</h2>
-  <p>The quick check at the top works from your answers and does not look at any code. The score is the share of parts that at least two people are responsible for, out of 10. The bus factor under it is the size of the smallest group whose leaving would leave more than half of the parts with nobody. A score below 5 or a bus factor of 1 is shown as high risk. It says low risk only when every part you listed has at least two people.</p>
+  <p>The quick check at the top works from your answers and does not look at any code. The score is the share of parts that at least two people are responsible for, out of 10. The bus factor under it is the size of the smallest group whose leaving would leave more than half of the parts with nobody. High risk means a score below 5, or one person who is the only one for more than a third of the parts. It says low risk only when every part you listed has at least two people.</p>
   <p>The code check uses the model from <a href="https://doi.org/10.1109/ICPC.2016.7503718" rel="noopener">A Novel Approach for Estimating Truck Factors</a> by Avelino, Passos, Hora and Valente. For each file, a person counts as someone who knows it if they created it or changed it often enough compared with everyone else. The check then removes the person who knows the most files, and repeats until more than half of the files have nobody left.</p>
   <p>We added one step to that model. People with no commits in the six months before the newest commit in your file are treated as gone from the start, because the question is who can help you now. You can change that period under the code check result.</p>
 
@@ -261,7 +262,7 @@
 
   <h2>Questions</h2>
   <details><summary>Is my file or my team sent anywhere?</summary><p>No. Both checks run in your browser and send nothing. The scripts are short, and the source is open.</p></details>
-  <details><summary>What is a good bus factor?</summary><p>No single number suits every team. With a small team, 1 is common and still worth fixing. What matters more is how much of the code only one person knows, and which part it is.</p></details>
+  <details><summary>What is a good bus factor?</summary><p>Aim for at least two people who can look after each part alone, and three for the parts that would stop your business. In a small team a bus factor of 1 is common and still worth fixing. What matters more is which parts only one person knows.</p></details>
   <details><summary>Why is my bus factor 0?</summary><p>In the code check, more than half of your code was last understood by people who have stopped committing. The team already depends on code nobody there wrote.</p></details>
   <details><summary>Which files are counted?</summary><p>The code check counts source code only. Dependencies, build output, database migrations, lock files, images, documents and commits by bots or by an AI agent's own account are left out.</p></details>
 </section>
