@@ -30,4 +30,12 @@ x = run('@Claude|2026-06-04\nM\ta.js\n@Obvious|2026-06-03\nA\tb.js\n@Claude Paro
 eq('agent accounts are not people', x.m.people.size, 1); eq('agent-only file is not counted', x.r.total, 1);
 x = run('@Bob|2037-01-01\nA\ta.js\n@Ann|2026-06-01\nA\tb.js\n');
 eq('a future date does not push others out', x.r.here.size, 2);
+// handover: Ann leaves. Only code with no other active main author is listed, untouched folders first
+var hl = ''; for (i = 0; i < 6; i++) hl += '@Ann|2026-06-0' + (i + 2) + '\nM\tapi/a.js\n';
+hl = '@Bob|2026-06-09\nM\tapi/a.js\nA\tweb/z.js\n' + hl + '@Ann|2026-06-01\nA\tapi/a.js\nA\tpay/b.js\nA\tpay/c.js\n@Old|2024-01-01\nA\told/x.js\n';
+var hm = B.build(B.parse(hl)), h = B.handover(hm, B.analyse(hm, 180), B.analyse(hm, 180, new Set(['ann'])));
+eq('handover: files', h.files, 3); eq('handover: untouched', h.untouched, 2);
+eq('handover: order', h.folders.map(function (f) { return [f.name, f.files, f.untouched]; }), [['pay', 2, 2], ['api', 1, 0]]);
+eq('handover: who to ask', h.folders[1].helpers.map(function (w) { return [w.key, w.files]; }), [['bob', 1]]);
+eq('handover: nobody leaves', B.handover(hm, B.analyse(hm, 180), B.analyse(hm, 180)).files, 0);
 print(ok + ' passed, ' + bad + ' failed');
